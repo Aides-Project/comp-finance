@@ -1,0 +1,29 @@
+{
+  "title":"Ledger",
+  "state":{"csv":"id,date,amount,description,category\n","category":"other"},
+  "dataSources":[
+    {"id":"rows","operation":"list","input":{"limit":500}},
+    {"id":"balance","operation":"summary"},
+    {"id":"week","operation":"weekly"}
+  ],
+  "actions":[
+    {"id":"preview","name":"Review","operation":"preview","input":{"csv":"$state.csv"}},
+    {"id":"save","name":"Save","operation":"commit","input":{"records":"$result.records","revision":"$result.revision"}},
+    {"id":"classify","name":"Apply category","operation":"commit","input":{"revision":"$data.rows.revision","records":[
+      {"id":"$row.id","date":"$row.date","amount":"$row.amount","description":"$row.description","version":"$row.version","category":"$state.category"}
+    ]}}
+  ],
+  "layout":[
+    {"type":"row","children":[{"type":"stat","title":"Net amount","source":"balance","fields":["sum"]},{"type":"stat","title":"Last seven UTC dates","source":"week","fields":["net"]}]},
+    {"type":"chart","title":"Weekly net by category","source":"week","fields":["category","amount"]},
+    {"type":"form","title":"Import CSV","children":[
+      {"type":"text","text":"Use stable transaction IDs and one currency per ledger. Blank categories receive suggestions. Review the result before saving."},
+      {"type":"input","id":"csv","title":"Paste up to 32 records"},
+      {"type":"row","children":[{"type":"button","title":"Review CSV","action":"preview"},{"type":"button","title":"Save reviewed records","action":"save"}]}
+    ]},
+    {"type":"picker","id":"category","title":"New category","options":["food","transport","housing","income","other"]},
+    {"type":"table","title":"Transactions · first 500","fields":["date","description","category","amount"],"source":"rows","action":"classify"}
+  ],
+  "emptyState":"Paste a CSV file to begin.",
+  "errorState":"Reload the ledger and check your binding."
+}

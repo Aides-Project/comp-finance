@@ -1,0 +1,5 @@
+{
+  "title":"Ledger balance","size":"small","refresh":300,"target":"ledger",
+  "dataSources":[{"id":"balance","operation":"summary"}],
+  "layout":[{"type":"stat","title":"Net amount","source":"balance","fields":["sum"]},{"type":"text","source":"balance","fields":["total"]}]
+}

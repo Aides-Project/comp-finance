@@ -1,18 +1,37 @@
-# Writing
+# Finance for Aides
 
-This Aides component edits a supplied paragraph. Install the validated ZIP locally, enable Edit prose in one Area and select it in a Chat. Try the synthetic paragraph in [the fixture](test/fixtures/edit.json). The Skill needs no network, script or file permission.
+Review transactions, see category totals and save a batch after approval. Finance stores data locally in the selected Aides dataset. It does not require a bank login or network access.
 
-## Develop a component
+## Start with a synthetic ledger
 
-Create a repository with **Use this template**. Clone the generated repository and use Node.js 24.12 or later for development. Read [AGENTS.md](AGENTS.md) for the full checklist. Keep all runtime files under component/ and all development files outside it.
+1. Install the verified ZIP in an isolated workspace running Aides with Component v1 support. Create a Ledger dataset for one currency. Bind the Ledger connector to it in an Area. Give it a distinctive name such as Personal. Use a second dataset and a second binding for Household.
+2. Enable list, summary, weekly and preview for the read-only review flow. Enable commit only on the dataset manager to save changes. Select the matching connector for the Ledger view and Balance widget. You can add one of each per binding.
+3. Paste the entire sample below, including its header. Press **Review CSV**, then inspect **Result**. Check the account, IDs, amounts and proposed categories. **Save reviewed records** submits that preview for approval. Any edits to the CSV require a fresh preview.
+4. Import the same text again. The duplicate count should be two and the proposal empty. If an existing ID has different data, resolve the conflicting source record before importing. To change a category, choose it and use the row's **Apply category** action. A stale record or dataset revision requires a reload.
+5. For a recurring report, select weekly in an automation and confirm the binding, time zone, weekday, schedule and budget. It covers seven UTC dates ending today, or ending on the supplied through date. Confirm model access independently if you want a model explanation.
+
+~~~csv
+id,date,amount,description,category
+travel-01,2026-12-14,-2.50,Bus,
+pay-01,2026-12-15,20.00,Sample deposit,income
+~~~
+
+Use stable IDs unique across all sources in this ledger. Include a source prefix if needed. Amounts are signed decimal strings with up to two fractional digits. Include all five columns. A blank category triggers a suggestion. Quoted commas and doubled quotes are accepted. Keep batches below 32 transactions and within the host approval payload limit. The table shows the first 500 records. Review and weekly calculations stop above 4,000 records or if the ledger changes during pagination. Balance uses the host aggregate across all records.
+
+Aides retains the dataset after removal. Export it from the host independently of this component. A replacement manager needs explicit access and a compatible structure. Version 1 uses collection records with unique id, date, amount, description and category. Preserve IDs, revisions and amounts when testing an upgrade on a copy.
+
+## Develop
+
+Use Node.js 24.12+ and [the contributor checklist](AGENTS.md). Run from this repository.
 
 ~~~sh
 git clone https://github.com/Aides-Project/components.git .aides-tools
 git -C .aides-tools checkout --detach "$(awk -F@ '/uses: Aides-Project/{print $2}' .github/workflows/check.yml)"
+node .aides-tools/cli/index.mts inspect
 node .aides-tools/cli/index.mts validate
 node --test test/*.test.mjs
 node .aides-tools/cli/index.mts package
 node .aides-tools/cli/index.mts verify dist/*.zip dist/*.sha256
 ~~~
 
-For this example the output is dist/writing-1.0.0.zip. Inspect and install the final ZIP in an isolated workspace before tagging a version. See [the public specification](https://github.com/Aides-Project/components/tree/main/specifications/v1) for capabilities and package limits.
+Set AIDES_RUNNER to a trusted local AidesComponentRunner executable for optional QuickJS protocol checks. Set AIDES_DESKTOP to an isolated debug AidesDesktop executable and run node .aides-tools/cli/index.mts preview component views/ledger.json normal test/fixtures/ledger.json for the native preview. Exercise denied, error and empty states as well. The synthetic tests never update a real ledger.

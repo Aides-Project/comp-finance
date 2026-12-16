@@ -1,0 +1,1 @@
+{"rows":{"items":[{"id":"sample-1","date":"2026-12-14","amount":"-2.50","description":"Bus","category":"transport","version":1}],"revision":1,"total":1},"balance":{"sum":"-2.50","total":1,"revision":1},"week":{"net":"-2.50","items":[{"category":"transport","amount":"-2.50"}]}}
