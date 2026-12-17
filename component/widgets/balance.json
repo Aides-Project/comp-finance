@@ -16,9 +16,9 @@
       "type":"text",
       "source":"balance",
       "fields":["total"],
-      "columns":{"total":{"label":"Count","format":"decimal","scale":0,"unit":"transactions"}}
+      "columns":{"total":{"label":"Count","format":"decimal","scale":0,"unit":"transactions","unitOne":"transaction"}}
     }
   ],
   "presentationVersion":2,
-  "translations":{"Ledger balance":"账本余额","Net amount":"净额","transactions":"笔交易"}
+  "translations":{"Ledger balance":"账本余额","Net amount":"净额","transactions":"笔交易","transaction":"笔交易"}
 }

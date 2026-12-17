@@ -41,6 +41,15 @@
         {"type":"button","title":"Review CSV","action":"preview"},
         {
           "type":"result",
+          "action":"preview",
+          "fields":["duplicates","conflicts"],
+          "columns":{
+            "duplicates":{"label":"Skipped duplicates","format":"decimal","scale":0},
+            "conflicts":{"label":"Conflicting IDs"}
+          }
+        },
+        {
+          "type":"result",
           "title":"Proposed entries",
           "action":"preview",
           "itemsKey":"records",
@@ -121,6 +130,8 @@
     "Import CSV":"导入 CSV",
     "Paste up to 32 records":"粘贴最多 32 笔交易",
     "Review CSV":"预览 CSV",
+    "Skipped duplicates":"跳过重复记录",
+    "Conflicting IDs":"冲突的 ID",
     "Proposed entries":"待确认的交易",
     "Save reviewed records":"保存已核对的交易",
     "Transactions · first 500":"交易 · 前 500 笔",

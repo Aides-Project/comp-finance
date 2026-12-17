@@ -75,3 +75,13 @@ test('Signed categories retain exact zero, negative and high precision cents',()
   assert.equal(report(rows).net,'9007199254740980.20')
   assert.equal(report(rows).income,'9007199254740993.21')
 })
+
+test('Review metadata and singular and plural counts are declared by the ledger',()=>{
+  const page=JSON.parse(readFileSync('component/views/ledger.json'))
+  const balance=JSON.parse(readFileSync('component/widgets/balance.json'))
+  const count=balance.layout.find(node=>node.type==='text').columns.total
+  assert.equal(count.unitOne,'transaction')
+  assert.equal(count.unit,'transactions')
+  const review=page.layout.find(node=>node.type==='sheet')
+  assert.ok(review.children.some(node=>node.action==='preview' && node.fields?.includes('conflicts')))
+})
