@@ -29,9 +29,18 @@ git clone https://github.com/Aides-Project/components.git .aides-tools
 git -C .aides-tools checkout --detach "$(awk -F@ '/uses: Aides-Project/{print $2}' .github/workflows/check.yml)"
 node .aides-tools/cli/index.mts inspect
 node .aides-tools/cli/index.mts validate
+node .aides-tools/cli/index.mts test
 node --test test/*.test.mjs
 node .aides-tools/cli/index.mts package
 node .aides-tools/cli/index.mts verify dist/*.zip dist/*.sha256
 ~~~
 
 Set AIDES_RUNNER to a trusted local AidesComponentRunner executable for optional QuickJS protocol checks. Set AIDES_DESKTOP to an isolated debug AidesDesktop executable and run node .aides-tools/cli/index.mts preview component views/ledger.json normal test/fixtures/ledger.json for the native preview. Exercise denied, error and empty states as well. The synthetic tests never update a real ledger.
+
+## Distribution
+
+In an Aides version with signed catalog support, open **Settings → Components** and look for this package in the current official list. Check the source and version before confirming. Enable entries separately in an Area. A local ZIP creates an independent installation.
+
+Only a release maintainer may tag a reviewed commit on the protected default branch. Use a stable vX.Y.Z tag matching the manifest. Tag checks use read-only access. The [central publisher](https://github.com/Aides-Project/components/tree/main/registry) verifies the source identity, tag, commit and successful checks before signing a recommendation. A tag alone does not make the package available. Do not upload assets manually or move an existing tag.
+
+Forks outside Aides-Project publish their own GitHub Release with a verified ZIP and SHA-256 file. They use no official registry credentials and inherit no user permissions.
