@@ -1,5 +1,24 @@
 {
-  "title":"Ledger balance","size":"small","refresh":300,"target":"ledger",
+  "title":"Ledger balance",
+  "size":"small",
+  "refresh":300,
+  "target":"ledger",
   "dataSources":[{"id":"balance","operation":"summary"}],
-  "layout":[{"type":"stat","title":"Net amount","source":"balance","fields":["sum"]},{"type":"text","source":"balance","fields":["total"]}]
+  "layout":[
+    {
+      "type":"stat",
+      "title":"Net amount",
+      "source":"balance",
+      "fields":["sum"],
+      "columns":{"sum":{"label":"Net amount","format":"decimal","signed":true,"scale":2}}
+    },
+    {
+      "type":"text",
+      "source":"balance",
+      "fields":["total"],
+      "columns":{"total":{"label":"Count","format":"decimal","scale":0,"unit":"transactions"}}
+    }
+  ],
+  "presentationVersion":2,
+  "translations":{"Ledger balance":"账本余额","Net amount":"净额","transactions":"笔交易"}
 }

@@ -63,3 +63,15 @@ test('Rolling report preserves decimal precision and filters outside dates',()=>
 test('Only the native view may request a commit',()=>{
   assert.deepEqual(connector.operations.filter(op=>op.effects.some(x=>x!=='read')).map(op=>[op.id,op.availability]),[['commit',['view']]])
 })
+
+test('Signed categories retain exact zero, negative and high precision cents',()=>{
+  const rows=['-0.01','-13','0.00','9007199254740993.21'].map((amount,i)=>({
+    id:'a'+i, amount,date:'2026-12-16',category:'group'+i
+  }))
+  const report = items=>run('weekly',{through:'2026-12-16'},items)
+  assert.equal(report(rows.slice(0,2)).expenses,'-13.01')
+  assert.equal(report(rows.slice(0,2)).income,'0.00')
+  assert.equal(report([rows[2]]).net,'0.00')
+  assert.equal(report(rows).net,'9007199254740980.20')
+  assert.equal(report(rows).income,'9007199254740993.21')
+})

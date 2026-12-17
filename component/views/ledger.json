@@ -9,21 +9,134 @@
   "actions":[
     {"id":"preview","name":"Review","operation":"preview","input":{"csv":"$state.csv"}},
     {"id":"save","name":"Save","operation":"commit","input":{"records":"$result.records","revision":"$result.revision"}},
-    {"id":"classify","name":"Apply category","operation":"commit","input":{"revision":"$data.rows.revision","records":[
-      {"id":"$row.id","date":"$row.date","amount":"$row.amount","description":"$row.description","version":"$row.version","category":"$state.category"}
-    ]}}
+    {
+      "id":"classify",
+      "name":"Apply category",
+      "operation":"commit",
+      "input":{
+        "revision":"$data.rows.revision",
+        "records":[
+          {
+            "id":"$row.id",
+            "date":"$row.date",
+            "amount":"$row.amount",
+            "description":"$row.description",
+            "version":"$row.version",
+            "category":"$state.category"
+          }
+        ]
+      }
+    }
   ],
   "layout":[
-    {"type":"row","children":[{"type":"stat","title":"Net amount","source":"balance","fields":["sum"]},{"type":"stat","title":"Last seven UTC dates","source":"week","fields":["net"]}]},
-    {"type":"chart","title":"Weekly net by category","source":"week","fields":["category","amount"]},
-    {"type":"form","title":"Import CSV","children":[
-      {"type":"text","text":"Use stable transaction IDs and one currency per ledger. Blank categories receive suggestions. Review the result before saving."},
-      {"type":"input","id":"csv","title":"Paste up to 32 records"},
-      {"type":"row","children":[{"type":"button","title":"Review CSV","action":"preview"},{"type":"button","title":"Save reviewed records","action":"save"}]}
-    ]},
-    {"type":"picker","id":"category","title":"New category","options":["food","transport","housing","income","other"]},
-    {"type":"table","title":"Transactions · first 500","fields":["date","description","category","amount"],"source":"rows","action":"classify"}
+    {
+      "type":"sheet",
+      "title":"Import CSV",
+      "children":[
+        {
+          "type":"text",
+          "text":"Use stable transaction IDs and one currency per ledger. Blank categories receive suggestions. Review the result before saving."
+        },
+        {"type":"input","id":"csv","title":"Paste up to 32 records"},
+        {"type":"button","title":"Review CSV","action":"preview"},
+        {
+          "type":"result",
+          "title":"Proposed entries",
+          "action":"preview",
+          "itemsKey":"records",
+          "fields":["id","date","description","category","amount"],
+          "columns":{
+            "id":{"label":"ID","format":"text"},
+            "date":{"label":"Date","format":"date"},
+            "description":{"label":"Description","format":"text"},
+            "category":{"label":"Category","format":"text"},
+            "amount":{"label":"Amount","format":"decimal","signed":true,"scale":2}
+          }
+        },
+        {"type":"button","title":"Save reviewed records","action":"save"}
+      ]
+    },
+    {
+      "type":"row",
+      "children":[
+        {
+          "type":"stat",
+          "title":"Balance",
+          "source":"balance",
+          "fields":["sum"],
+          "columns":{"sum":{"label":"Balance","format":"decimal","signed":true,"scale":2}}
+        },
+        {
+          "type":"stat",
+          "title":"Income · 7 days",
+          "source":"week",
+          "fields":["income"],
+          "columns":{"income":{"label":"Income · 7 days","format":"decimal","signed":true,"scale":2}}
+        },
+        {
+          "type":"stat",
+          "title":"Expenses · 7 days",
+          "source":"week",
+          "fields":["expenses"],
+          "columns":{"expenses":{"label":"Expenses · 7 days","format":"decimal","signed":true,"scale":2}}
+        }
+      ]
+    },
+    {
+      "type":"chart",
+      "title":"Weekly net by category",
+      "source":"week",
+      "fields":["category","amount"],
+      "columns":{
+        "category":{"label":"Category","format":"text"},
+        "amount":{"label":"Amount","format":"decimal","signed":true,"scale":2}
+      }
+    },
+    {
+      "type":"table",
+      "title":"Transactions · first 500",
+      "fields":["date","description","category","amount"],
+      "source":"rows",
+      "columns":{
+        "date":{"label":"Date","format":"date"},
+        "description":{"label":"Description","format":"text"},
+        "category":{"label":"Category","format":"text"},
+        "amount":{"label":"Amount","format":"decimal","signed":true,"scale":2}
+      },
+      "children":[
+        {"type":"picker","id":"category","title":"New category","options":["food","transport","housing","income","other"]},
+        {"type":"button","title":"Apply category","action":"classify"}
+      ]
+    }
   ],
   "emptyState":"Paste a CSV file to begin.",
-  "errorState":"Reload the ledger and check your binding."
+  "errorState":"Reload the ledger and check your binding.",
+  "presentationVersion":2,
+  "translations":{
+    "Ledger":"账本",
+    "Balance":"余额",
+    "Income · 7 days":"近七日收入",
+    "Expenses · 7 days":"近七日支出",
+    "Weekly net by category":"近七日分类净额",
+    "Import CSV":"导入 CSV",
+    "Paste up to 32 records":"粘贴最多 32 笔交易",
+    "Review CSV":"预览 CSV",
+    "Proposed entries":"待确认的交易",
+    "Save reviewed records":"保存已核对的交易",
+    "Transactions · first 500":"交易 · 前 500 笔",
+    "Date":"日期",
+    "Description":"说明",
+    "Category":"类别",
+    "Amount":"金额",
+    "Apply category":"应用分类",
+    "New category":"新类别",
+    "food":"餐饮",
+    "transport":"交通",
+    "housing":"住房",
+    "income":"收入",
+    "other":"其他",
+    "Paste a CSV file to begin.":"导入 CSV 开始记账。",
+    "Reload the ledger and check your binding.":"请重新加载账本并检查绑定。",
+    "Use stable transaction IDs and one currency per ledger. Blank categories receive suggestions. Review the result before saving.":"每笔交易使用稳定的 ID，每个账本使用同一币种。留空的类别将显示建议，保存前请核对。"
+  }
 }

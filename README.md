@@ -1,13 +1,15 @@
 # Finance for Aides
 
+Development version 1.1.0 requires Aides 0.6.0 on the host and a paired app with native presentation 2. The published 1.0.0 package remains available for older apps.
+
 Review transactions, see category totals and save a batch after approval. Finance stores data locally in the selected Aides dataset. It does not require a bank login or network access.
 
 ## Start with a synthetic ledger
 
 1. Install the verified ZIP in an isolated workspace running Aides with Component v1 support. Create a Ledger dataset for one currency. Bind the Ledger connector to it in an Area. Give it a distinctive name such as Personal. Use a second dataset and a second binding for Household.
 2. Enable list, summary, weekly and preview for the read-only review flow. Enable commit only on the dataset manager to save changes. Select the matching connector for the Ledger view and Balance widget. You can add one of each per binding.
-3. Paste the entire sample below, including its header. Press **Review CSV**, then inspect **Result**. Check the account, IDs, amounts and proposed categories. **Save reviewed records** submits that preview for approval. Any edits to the CSV require a fresh preview.
-4. Import the same text again. The duplicate count should be two and the proposal empty. If an existing ID has different data, resolve the conflicting source record before importing. To change a category, choose it and use the row's **Apply category** action. A stale record or dataset revision requires a reload.
+3. Choose **Import CSV**. Paste the entire sample below, including its header. Press **Review CSV**, then inspect **Proposed entries**. Check the account, IDs, amounts and proposed categories. **Save reviewed records** submits that preview for approval. Any edits to the CSV require a fresh preview.
+4. Import the same text again. The duplicate count should be two and the proposal empty. If an existing ID has different data, resolve the conflicting source record before importing. To change a category, expand the relevant row, choose a category and use the **Apply category** action. A stale record or dataset revision requires a reload.
 5. For a recurring report, select weekly in an automation and confirm the binding, time zone, weekday, schedule and budget. It covers seven UTC dates ending today, or ending on the supplied through date. Confirm model access independently if you want a model explanation.
 
 ~~~csv
@@ -32,7 +34,7 @@ node .aides-tools/cli/index.mts validate
 node .aides-tools/cli/index.mts test
 node --test test/*.test.mjs
 node .aides-tools/cli/index.mts package
-node .aides-tools/cli/index.mts verify dist/*.zip dist/*.sha256
+node .aides-tools/cli/index.mts verify dist/finance-1.1.0.zip dist/finance-1.1.0.zip.sha256
 ~~~
 
 Set AIDES_RUNNER to a trusted local AidesComponentRunner executable for optional QuickJS protocol checks. Set AIDES_DESKTOP to an isolated debug AidesDesktop executable and run node .aides-tools/cli/index.mts preview component views/ledger.json normal test/fixtures/ledger.json for the native preview. Exercise denied, error and empty states as well. The synthetic tests never update a real ledger.
