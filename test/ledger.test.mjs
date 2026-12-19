@@ -1,3 +1,4 @@
+import english from '../component/locales/en.json' with {type:'json'}
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -80,8 +81,8 @@ test('Review metadata and singular and plural counts are declared by the ledger'
   const page=JSON.parse(readFileSync('component/views/ledger.json'))
   const balance=JSON.parse(readFileSync('component/widgets/balance.json'))
   const count=balance.layout.find(node=>node.type==='text').columns.total
-  assert.equal(count.unitOne,'transaction')
-  assert.equal(count.unit,'transactions')
+  assert.equal(count.unit,'@l10n:balance.transactionCount')
+  assert.deepEqual(english['balance.transactionCount'],{one:'{count} transaction',other:'{count} transactions'})
   const review=page.layout.find(node=>node.type==='sheet')
   assert.ok(review.children.some(node=>node.action==='preview' && node.fields?.includes('conflicts')))
 })

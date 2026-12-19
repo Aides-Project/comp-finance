@@ -1,24 +1,46 @@
 {
-  "title":"Ledger balance",
-  "size":"small",
-  "refresh":300,
-  "target":"ledger",
-  "dataSources":[{"id":"balance","operation":"summary"}],
-  "layout":[
+  "title": "@l10n:balance.title",
+  "size": "small",
+  "refresh": 300,
+  "target": "ledger",
+  "dataSources": [
     {
-      "type":"stat",
-      "title":"Net amount",
-      "source":"balance",
-      "fields":["sum"],
-      "columns":{"sum":{"label":"Net amount","format":"decimal","signed":true,"scale":2}}
-    },
-    {
-      "type":"text",
-      "source":"balance",
-      "fields":["total"],
-      "columns":{"total":{"label":"Count","format":"decimal","scale":0,"unit":"transactions","unitOne":"transaction"}}
+      "id": "balance",
+      "operation": "summary"
     }
   ],
-  "presentationVersion":2,
-  "translations":{"Ledger balance":"账本余额","Net amount":"净额","transactions":"笔交易","transaction":"笔交易"}
+  "layout": [
+    {
+      "type": "stat",
+      "title": "@l10n:balance.netAmount",
+      "source": "balance",
+      "fields": [
+        "sum"
+      ],
+      "columns": {
+        "sum": {
+          "label": "@l10n:balance.netAmount",
+          "format": "decimal",
+          "signed": true,
+          "scale": 2
+        }
+      }
+    },
+    {
+      "type": "text",
+      "source": "balance",
+      "fields": [
+        "total"
+      ],
+      "columns": {
+        "total": {
+          "label": "@l10n:balance.countLabel",
+          "format": "decimal",
+          "scale": 0,
+          "unit": "@l10n:balance.transactionCount"
+        }
+      }
+    }
+  ],
+  "presentationVersion": 3
 }

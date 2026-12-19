@@ -1,153 +1,277 @@
 {
-  "title":"Ledger",
-  "state":{"csv":"id,date,amount,description,category\n","category":"other"},
-  "dataSources":[
-    {"id":"rows","operation":"list","input":{"limit":500}},
-    {"id":"balance","operation":"summary"},
-    {"id":"week","operation":"weekly"}
-  ],
-  "actions":[
-    {"id":"preview","name":"Review","operation":"preview","input":{"csv":"$state.csv"}},
-    {"id":"save","name":"Save","operation":"commit","input":{"records":"$result.records","revision":"$result.revision"}},
+  "title": "@l10n:ledger.title",
+  "state": {
+    "csv": "id,date,amount,description,category\n",
+    "category": "other"
+  },
+  "dataSources": [
     {
-      "id":"classify",
-      "name":"Apply category",
-      "operation":"commit",
-      "input":{
-        "revision":"$data.rows.revision",
-        "records":[
+      "id": "rows",
+      "operation": "list",
+      "input": {
+        "limit": 500
+      }
+    },
+    {
+      "id": "balance",
+      "operation": "summary"
+    },
+    {
+      "id": "week",
+      "operation": "weekly"
+    }
+  ],
+  "actions": [
+    {
+      "id": "preview",
+      "name": "@l10n:ledger.reviewLabel",
+      "operation": "preview",
+      "input": {
+        "csv": "$state.csv"
+      }
+    },
+    {
+      "id": "save",
+      "name": "@l10n:ledger.saveLabel",
+      "operation": "commit",
+      "input": {
+        "records": "$result.records",
+        "revision": "$result.revision"
+      }
+    },
+    {
+      "id": "classify",
+      "name": "@l10n:ledger.applyCategory",
+      "operation": "commit",
+      "input": {
+        "revision": "$data.rows.revision",
+        "records": [
           {
-            "id":"$row.id",
-            "date":"$row.date",
-            "amount":"$row.amount",
-            "description":"$row.description",
-            "version":"$row.version",
-            "category":"$state.category"
+            "id": "$row.id",
+            "date": "$row.date",
+            "amount": "$row.amount",
+            "description": "$row.description",
+            "version": "$row.version",
+            "category": "$state.category"
           }
         ]
       }
     }
   ],
-  "layout":[
+  "layout": [
     {
-      "type":"sheet",
-      "title":"Import CSV",
-      "children":[
+      "type": "sheet",
+      "title": "@l10n:ledger.importCSV",
+      "children": [
         {
-          "type":"text",
-          "text":"Use stable transaction IDs and one currency per ledger. Blank categories receive suggestions. Review the result before saving."
+          "type": "text",
+          "text": "@l10n:ledger.importHelp"
         },
-        {"type":"input","id":"csv","title":"Paste up to 32 records"},
-        {"type":"button","title":"Review CSV","action":"preview"},
         {
-          "type":"result",
-          "action":"preview",
-          "fields":["duplicates","conflicts"],
-          "columns":{
-            "duplicates":{"label":"Skipped duplicates","format":"decimal","scale":0},
-            "conflicts":{"label":"Conflicting IDs"}
+          "type": "input",
+          "id": "csv",
+          "title": "@l10n:ledger.pasteCSV"
+        },
+        {
+          "type": "button",
+          "title": "@l10n:ledger.reviewCSV",
+          "action": "preview"
+        },
+        {
+          "type": "result",
+          "action": "preview",
+          "fields": [
+            "duplicates",
+            "conflicts"
+          ],
+          "columns": {
+            "duplicates": {
+              "label": "@l10n:ledger.duplicates",
+              "format": "decimal",
+              "scale": 0
+            },
+            "conflicts": {
+              "label": "@l10n:ledger.conflicts"
+            }
           }
         },
         {
-          "type":"result",
-          "title":"Proposed entries",
-          "action":"preview",
-          "itemsKey":"records",
-          "fields":["id","date","description","category","amount"],
-          "columns":{
-            "id":{"label":"ID","format":"text"},
-            "date":{"label":"Date","format":"date"},
-            "description":{"label":"Description","format":"text"},
-            "category":{"label":"Category","format":"text"},
-            "amount":{"label":"Amount","format":"decimal","signed":true,"scale":2}
+          "type": "result",
+          "title": "@l10n:ledger.proposed",
+          "action": "preview",
+          "itemsKey": "records",
+          "fields": [
+            "id",
+            "date",
+            "description",
+            "category",
+            "amount"
+          ],
+          "columns": {
+            "id": {
+              "label": "@l10n:ledger.idLabel",
+              "format": "text"
+            },
+            "date": {
+              "label": "@l10n:ledger.date",
+              "format": "date"
+            },
+            "description": {
+              "label": "@l10n:ledger.description",
+              "format": "text"
+            },
+            "category": {
+              "label": "@l10n:ledger.category",
+              "format": "text"
+            },
+            "amount": {
+              "label": "@l10n:ledger.amount",
+              "format": "decimal",
+              "signed": true,
+              "scale": 2
+            }
           }
         },
-        {"type":"button","title":"Save reviewed records","action":"save"}
-      ]
-    },
-    {
-      "type":"row",
-      "children":[
         {
-          "type":"stat",
-          "title":"Balance",
-          "source":"balance",
-          "fields":["sum"],
-          "columns":{"sum":{"label":"Balance","format":"decimal","signed":true,"scale":2}}
-        },
-        {
-          "type":"stat",
-          "title":"Income · 7 days",
-          "source":"week",
-          "fields":["income"],
-          "columns":{"income":{"label":"Income · 7 days","format":"decimal","signed":true,"scale":2}}
-        },
-        {
-          "type":"stat",
-          "title":"Expenses · 7 days",
-          "source":"week",
-          "fields":["expenses"],
-          "columns":{"expenses":{"label":"Expenses · 7 days","format":"decimal","signed":true,"scale":2}}
+          "type": "button",
+          "title": "@l10n:ledger.saveReviewed",
+          "action": "save"
         }
       ]
     },
     {
-      "type":"chart",
-      "title":"Weekly net by category",
-      "source":"week",
-      "fields":["category","amount"],
-      "columns":{
-        "category":{"label":"Category","format":"text"},
-        "amount":{"label":"Amount","format":"decimal","signed":true,"scale":2}
+      "type": "row",
+      "children": [
+        {
+          "type": "stat",
+          "title": "@l10n:ledger.balance",
+          "source": "balance",
+          "fields": [
+            "sum"
+          ],
+          "columns": {
+            "sum": {
+              "label": "@l10n:ledger.balance",
+              "format": "decimal",
+              "signed": true,
+              "scale": 2
+            }
+          }
+        },
+        {
+          "type": "stat",
+          "title": "@l10n:ledger.incomeWeek",
+          "source": "week",
+          "fields": [
+            "income"
+          ],
+          "columns": {
+            "income": {
+              "label": "@l10n:ledger.incomeWeek",
+              "format": "decimal",
+              "signed": true,
+              "scale": 2
+            }
+          }
+        },
+        {
+          "type": "stat",
+          "title": "@l10n:ledger.expenseWeek",
+          "source": "week",
+          "fields": [
+            "expenses"
+          ],
+          "columns": {
+            "expenses": {
+              "label": "@l10n:ledger.expenseWeek",
+              "format": "decimal",
+              "signed": true,
+              "scale": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "chart",
+      "title": "@l10n:ledger.netWeek",
+      "source": "week",
+      "fields": [
+        "category",
+        "amount"
+      ],
+      "columns": {
+        "category": {
+          "label": "@l10n:ledger.category",
+          "format": "text"
+        },
+        "amount": {
+          "label": "@l10n:ledger.amount",
+          "format": "decimal",
+          "signed": true,
+          "scale": 2
+        }
       }
     },
     {
-      "type":"table",
-      "title":"Transactions · first 500",
-      "fields":["date","description","category","amount"],
-      "source":"rows",
-      "columns":{
-        "date":{"label":"Date","format":"date"},
-        "description":{"label":"Description","format":"text"},
-        "category":{"label":"Category","format":"text"},
-        "amount":{"label":"Amount","format":"decimal","signed":true,"scale":2}
+      "type": "table",
+      "title": "@l10n:ledger.transactions",
+      "fields": [
+        "date",
+        "description",
+        "category",
+        "amount"
+      ],
+      "source": "rows",
+      "columns": {
+        "date": {
+          "label": "@l10n:ledger.date",
+          "format": "date"
+        },
+        "description": {
+          "label": "@l10n:ledger.description",
+          "format": "text"
+        },
+        "category": {
+          "label": "@l10n:ledger.category",
+          "format": "text"
+        },
+        "amount": {
+          "label": "@l10n:ledger.amount",
+          "format": "decimal",
+          "signed": true,
+          "scale": 2
+        }
       },
-      "children":[
-        {"type":"picker","id":"category","title":"New category","options":["food","transport","housing","income","other"]},
-        {"type":"button","title":"Apply category","action":"classify"}
+      "children": [
+        {
+          "type": "picker",
+          "id": "category",
+          "title": "@l10n:ledger.newCategory",
+          "options": [
+            "food",
+            "transport",
+            "housing",
+            "income",
+            "other"
+          ],
+          "optionLabels": [
+            "@l10n:ledger.category.food",
+            "@l10n:ledger.category.transport",
+            "@l10n:ledger.category.housing",
+            "@l10n:ledger.category.income",
+            "@l10n:ledger.category.other"
+          ]
+        },
+        {
+          "type": "button",
+          "title": "@l10n:ledger.applyCategory",
+          "action": "classify"
+        }
       ]
     }
   ],
-  "emptyState":"Paste a CSV file to begin.",
-  "errorState":"Reload the ledger and check your binding.",
-  "presentationVersion":2,
-  "translations":{
-    "Ledger":"账本",
-    "Balance":"余额",
-    "Income · 7 days":"近七日收入",
-    "Expenses · 7 days":"近七日支出",
-    "Weekly net by category":"近七日分类净额",
-    "Import CSV":"导入 CSV",
-    "Paste up to 32 records":"粘贴最多 32 笔交易",
-    "Review CSV":"预览 CSV",
-    "Skipped duplicates":"跳过重复记录",
-    "Conflicting IDs":"冲突的 ID",
-    "Proposed entries":"待确认的交易",
-    "Save reviewed records":"保存已核对的交易",
-    "Transactions · first 500":"交易 · 前 500 笔",
-    "Date":"日期",
-    "Description":"说明",
-    "Category":"类别",
-    "Amount":"金额",
-    "Apply category":"应用分类",
-    "New category":"新类别",
-    "food":"餐饮",
-    "transport":"交通",
-    "housing":"住房",
-    "income":"收入",
-    "other":"其他",
-    "Paste a CSV file to begin.":"导入 CSV 开始记账。",
-    "Reload the ledger and check your binding.":"请重新加载账本并检查绑定。",
-    "Use stable transaction IDs and one currency per ledger. Blank categories receive suggestions. Review the result before saving.":"每笔交易使用稳定的 ID，每个账本使用同一币种。留空的类别将显示建议，保存前请核对。"
-  }
+  "emptyState": "@l10n:ledger.empty",
+  "errorState": "@l10n:ledger.error",
+  "presentationVersion": 3
 }
