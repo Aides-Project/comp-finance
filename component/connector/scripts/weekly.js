@@ -1,31 +1,31 @@
-function decimal(n) {
-  const digits = String(n<0n ? -n : n).padStart(3,'0')
-  return (n<0n?'-':'') + digits.slice(0,-2) + '.' + digits.slice(-2)
+// Use UTC only as an arithmetic grid for date-only strings. Never read the machine clock.
+function shiftDay(day, delta) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isSafeInteger(delta)) throw new Error('Invalid calendar date')
+  const date = new Date(day + 'T00:00:00Z')
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0,10) !== day) throw new Error('Invalid calendar date')
+  date.setUTCDate(date.getUTCDate() + delta)
+  const result = date.toISOString()
+  if (!/^\d{4}-/.test(result) || result.startsWith('0000')) throw new Error('Unsupported date range')
+  return result.slice(0,10)
+}
+// End of SDK date helper
+function money(raw) {
+  if (!/^-?\d+(\.\d{1,2})?$/.test(raw)) throw new Error('Invalid ledger amount')
+  const [whole,fraction=''] = raw.split('.')
+  return whole + '.' + fraction.padEnd(2,'0')
 }
 function main(input,sdk) {
-  const through = input.through || new Date().toISOString().slice(0,10)
-  const from = new Date(Date.parse(through) - 6*86400000).toISOString().slice(0,10)
-  const totals = new Map()
-  let income = 0n, expenses = 0n, net = 0n, count = 0, revision, offset = 0
-  for (;;) {
-    const page = sdk.storage.query('list',{limit:500,offset})
-    if (revision!==undefined && page.revision!==revision) throw new Error('Ledger changed')
-    revision = page.revision
-    if (page.total>4000) throw new Error('Report needs a smaller ledger')
-    for (const row of page.items) {
-      if (row.date<from || row.date>through) continue
-      const [whole,fraction=''] = row.amount.split('.')
-      const cents = BigInt(whole+fraction.padEnd(2,'0'))
-      if (cents < 0n) expenses += cents
-      else income += cents
-      net += cents
-      count++
-      totals.set(row.category,(totals.get(row.category)||0n)+cents)
-    }
-    offset += page.items.length
-    if (offset>=page.total) break
-    if (!page.items.length) throw new Error('Missing page')
+  const through = input.through || sdk.context.today
+  const from = shiftDay(through,-6)
+  const where = [{field:'date',op:'gte',value:from},{field:'date',op:'lte',value:through}]
+  const report = sdk.storage.query('summary',{where,groupBy:'category'})
+  const revision = report.revision
+  function signed(op) {
+    const part = sdk.storage.query('summary',{revision,where:[...where,{field:'amount',op,value:'0'}]})
+    if (part.revision !== revision) throw new Error('Ledger changed')
+    return money(part.sum)
   }
-  const items = Array.from(totals,([category,n])=>({category,amount:decimal(n)}))
-  return {from,through,net:decimal(net),income:decimal(income),expenses:decimal(expenses),count,items,revision}
+  const items = report.groups.map(item=>({category:item.key,amount:money(item.sum)}))
+  return {from,through,timeZone:sdk.context.timeZone,count:report.total,
+    net:money(report.sum),income:signed('gte'),expenses:signed('lt'),items,revision}
 }

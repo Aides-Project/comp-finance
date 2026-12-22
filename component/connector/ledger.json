@@ -1,55 +1,362 @@
 {
-  "datasets":[{
-    "id":"ledger","name":"Ledger","version":1,
-    "collections":[{
-      "id":"records","unique":["id"],
-      "schema":{
-        "type":"object","additionalProperties":false,
-        "required":["id","date","amount","description","category"],
-        "properties":{
-          "id":{"type":"string","minLength":1,"maxLength":80},
-          "date":{"type":"string","format":"date"},
-          "amount":{"type":"string","format":"decimal","scale":2},
-          "description":{"type":"string","maxLength":180},
-          "category":{"type":"string","minLength":1,"maxLength":48}
+  "datasets": [
+    {
+      "id": "ledger",
+      "name": "Ledger",
+      "version": 1,
+      "collections": [
+        {
+          "id": "records",
+          "unique": [
+            "id"
+          ],
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "date",
+              "amount",
+              "description",
+              "category"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "amount": {
+                "type": "string",
+                "format": "decimal",
+                "scale": 2
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 180
+              },
+              "category": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48
+              }
+            }
+          }
         }
-      }
-    }]
-  }],
-  "operations":[
-    {
-      "id":"list","name":"Ledger entries",
-      "input":{"type":"object","properties":{"offset":{"type":"integer","minimum":0},"limit":{"type":"integer","minimum":1,"maximum":500},"filter":{"type":"object"},"sort":{"type":"string"}}},
-      "output":{"type":"object"},"effects":["read"],"availability":["agent","view","script"],
-      "execution":{"adapter":"storage","action":"list","collection":"records"}
-    },
-    {
-      "id":"summary","name":"Net total",
-      "input":{"type":"object","properties":{"filter":{"type":"object"}}},"output":{"type":"object"},
-      "effects":["read"],"availability":["agent","widget","view"],
-      "execution":{"adapter":"storage","action":"summary","collection":"records","field":"amount"}
-    },
-    {
-      "id":"preview","name":"Review CSV",
-      "input":{"type":"object","required":["csv"],"properties":{"csv":{"type":"string","maxLength":8192}}},
-      "output":{"type":"object"},"effects":["read"],"availability":["view"],
-      "execution":{"adapter":"javascript","script":"connector/scripts/preview.js","reads":["list"]}
-    },
-    {
-      "id":"commit","name":"Save reviewed records",
-      "input":{"type":"object","required":["records","revision"],"properties":{"records":{"type":"array","items":{"type":"object"},"maxItems":32},"revision":{"type":"integer","minimum":0}}},
-      "output":{"type":"object"},"effects":["create","update"],"availability":["view"],
-      "verification":{"revision":"revision","changed":"changed"},
-      "execution":{"adapter":"storage","action":"commit","collection":"records"}
-    },
-    {
-      "id":"weekly","name":"Seven-day category report",
-      "description":"Net amounts for the seven UTC dates ending on the specified date or today.",
-      "input":{"type":"object","properties":{"through":{"type":"string","format":"date"}}},
-      "output":{"type":"object"},"effects":["read"],"availability":["agent","view","automation"],
-      "execution":{"adapter":"javascript","script":"connector/scripts/weekly.js","reads":["list"]}
+      ]
     }
   ],
-  "events":[{"id":"changed","name":"Ledger changed","trigger":"data"}],
-  "automations":[{"id":"review","name":"Monday review","operation":"weekly","trigger":"schedule","schedule":"09:00","weekday":2,"input":{}}]
+  "operations": [
+    {
+      "id": "list",
+      "name": "Ledger entries",
+      "input": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "filter": {
+            "type": "object"
+          },
+          "sort": {
+            "type": "string"
+          },
+          "where": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 16
+          },
+          "descending": {
+            "type": "boolean"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "maxItems": 500
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "maxItems": 128
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "output": {
+        "type": "object"
+      },
+      "effects": [
+        "read"
+      ],
+      "availability": [
+        "agent",
+        "view",
+        "script"
+      ],
+      "execution": {
+        "adapter": "storage",
+        "action": "list",
+        "collection": "records",
+        "slot": "ledger"
+      },
+      "aliases": [
+        "账单",
+        "交易",
+        "流水"
+      ]
+    },
+    {
+      "id": "summary",
+      "name": "Net total",
+      "input": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "object"
+          },
+          "groupBy": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "where": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 16
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "output": {
+        "type": "object"
+      },
+      "effects": [
+        "read"
+      ],
+      "availability": [
+        "agent",
+        "widget",
+        "view",
+        "script"
+      ],
+      "execution": {
+        "adapter": "storage",
+        "action": "summary",
+        "collection": "records",
+        "field": "amount",
+        "slot": "ledger"
+      }
+    },
+    {
+      "id": "preview",
+      "name": "Review CSV",
+      "input": {
+        "type": "object",
+        "required": [
+          "csv"
+        ],
+        "properties": {
+          "csv": {
+            "type": "string",
+            "maxLength": 8192
+          }
+        }
+      },
+      "output": {
+        "type": "object"
+      },
+      "effects": [
+        "read"
+      ],
+      "availability": [
+        "view"
+      ],
+      "execution": {
+        "adapter": "javascript",
+        "script": "connector/scripts/preview.js",
+        "reads": [
+          "list"
+        ]
+      }
+    },
+    {
+      "id": "commit",
+      "name": "Save reviewed records",
+      "input": {
+        "type": "object",
+        "required": [
+          "records",
+          "revision"
+        ],
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 32
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "output": {
+        "type": "object"
+      },
+      "effects": [
+        "create",
+        "update"
+      ],
+      "availability": [
+        "view",
+        "agent"
+      ],
+      "verification": {
+        "revision": "revision",
+        "changed": "changed"
+      },
+      "execution": {
+        "adapter": "storage",
+        "action": "commit",
+        "collection": "records",
+        "slot": "ledger"
+      }
+    },
+    {
+      "id": "weekly",
+      "name": "Seven-day category report",
+      "description": "Group exact net amounts across seven local dates ending on through or the authorized local day.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "through": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "output": {
+        "type": "object"
+      },
+      "effects": [
+        "read"
+      ],
+      "availability": [
+        "agent",
+        "view",
+        "automation"
+      ],
+      "execution": {
+        "adapter": "javascript",
+        "script": "connector/scripts/weekly.js",
+        "reads": [
+          "summary"
+        ]
+      },
+      "aliases": [
+        "周报",
+        "本周收支",
+        "按分类汇总"
+      ]
+    },
+    {
+      "id": "classify",
+      "name": "Change one transaction category",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "category"
+        ]
+      },
+      "output": {
+        "type": "object"
+      },
+      "execution": {
+        "adapter": "javascript",
+        "script": "connector/scripts/classify.js",
+        "reads": [
+          "list"
+        ],
+        "proposes": "commit"
+      },
+      "availability": [
+        "agent"
+      ],
+      "effects": [
+        "read"
+      ],
+      "aliases": [
+        "修改分类",
+        "交易分类"
+      ],
+      "description": "Read the referenced transaction by ID and preserve all fields except category."
+    }
+  ],
+  "events": [
+    {
+      "id": "changed",
+      "name": "Ledger changed",
+      "trigger": "data"
+    }
+  ],
+  "automations": [
+    {
+      "id": "review",
+      "name": "Monday review",
+      "operation": "weekly",
+      "trigger": "schedule",
+      "schedule": "09:00",
+      "weekday": 2,
+      "input": {}
+    }
+  ]
 }

@@ -11,11 +11,40 @@ const prefix = 'id,date,amount,description,category\n'
 const csv = prefix+'a1,2026-12-15,-1.20,"Lunch, ""home""",\na2,2026-12-16,100.1,Refund,income'
 function run(id,input,rows=[],revision=7) {
   const source = readFileSync(new URL('../component/connector/scripts/'+id+'.js',import.meta.url),'utf8')
-  const response = {items:rows,revision,total:rows.length}
-  const sdk = {
+  const context = {timeZone:'Australia/Melbourne',today:'2026-12-16'}
+  const answers = [], calls=[]
+  function cents(value) {
+    const [whole,frac=''] = value.split('.')
+    return BigInt(whole+frac.padEnd(2,'0'))
+  }
+  function amount(list) {
+    const total=list.reduce((n,row)=>n+cents(row.amount),0n)
+    const raw=String(total<0n?-total:total).padStart(3,'0')
+    return (total<0n?'-':'')+raw.slice(0,-2)+'.'+raw.slice(-2)
+  }
+  const sdk = {context,
     storage:{query(op,args) {
-      assert.equal(op,'list')
-      assert.equal(args.offset,0)
+      calls.push({id:op,input:args})
+      let response
+      if (op==='list') {
+        assert.ok(args.ids.length<=32)
+        const items=rows.filter(r=>args.ids.includes(r.id))
+        response={items,total:items.length,revision}
+      } else {
+        assert.equal(op,'summary')
+        if ('revision' in args) assert.equal(args.revision,revision)
+        const list=rows.filter(row=>args.where.every(w=>{
+          const x=w.field==='date'?row.date:cents(row.amount)
+          const y=w.field==='date'?w.value:cents(w.value)
+          return w.op==='gte'?x>=y:w.op==='lte'?x<=y:x<y
+        }))
+        response={revision,total:list.length,sum:amount(list)}
+        if(args.groupBy) {
+          assert.equal(args.groupBy,'category')
+          response.groups=Object.entries(Object.groupBy(list,r=>r.category)).map(([key,items])=>({key,sum:amount(items)}))
+        }
+      }
+      answers.push(response)
       return structuredClone(response)
     }},
     proposals:{create:(collection,records,revision)=>({collection,records,revision})}
@@ -24,12 +53,12 @@ function run(id,input,rows=[],revision=7) {
   const value = JSON.parse(JSON.stringify(runInNewContext(source+'\nmain(input,sdk)',{input,sdk},{timeout:1000})))
   if (process.env.AIDES_RUNNER) {
     const child = spawnSync(process.env.AIDES_RUNNER,[],{encoding:'utf8',
-      input:[{source,input,config:{},resources:[]},response].map(x=>JSON.stringify(x)).join('\n')+'\n'})
+      input:[{source,input,config:{},resources:[],context},...answers].map(x=>JSON.stringify(x)).join('\n')+'\n'})
     assert.equal(child.status,0,'QuickJS exit')
     const lines = child.stdout.trim().split('\n')
-    assert.equal(lines.length,2)
-    assert.equal(JSON.parse(lines[0].slice(1)).id,'list')
-    assert.deepEqual(JSON.parse(lines[1].slice(1)),value)
+    assert.equal(lines.length,id==='weekly'?4:2)
+    assert.deepEqual(lines.slice(0,-1).map(x=>JSON.parse(x.slice(1))),JSON.parse(JSON.stringify(calls)))
+    assert.deepEqual(JSON.parse(lines.at(-1).slice(1)),value)
   }
   return value
 }
@@ -61,8 +90,8 @@ test('Rolling report preserves decimal precision and filters outside dates',()=>
   const large = run('weekly',{through:'2026-12-16'},[{...records[0],amount:'9007199254740993.21'}])
   assert.equal(large.net,'9007199254740993.21')
 })
-test('Only the native view may request a commit',()=>{
-  assert.deepEqual(connector.operations.filter(op=>op.effects.some(x=>x!=='read')).map(op=>[op.id,op.availability]),[['commit',['view']]])
+test('Only a view or Agent may request a commit',()=>{
+  assert.deepEqual(connector.operations.filter(op=>op.effects.some(x=>x!=='read')).map(op=>[op.id,op.availability]),[['commit',['view','agent']]])
 })
 
 test('Signed categories retain exact zero, negative and high precision cents',()=>{
@@ -85,4 +114,16 @@ test('Review metadata and singular and plural counts are declared by the ledger'
   assert.deepEqual(english['balance.transactionCount'],{one:'{count} transaction',other:'{count} transactions'})
   const review=page.layout.find(node=>node.type==='sheet')
   assert.ok(review.children.some(node=>node.action==='preview' && node.fields?.includes('conflicts')))
+})
+
+test('Large ledger uses an ID match and grouped local dates. The proposal changes category only',()=>{
+  const rows = Array.from({length:20000},(_,i)=>({id:String(i),date:'2026-11-01',amount:'-0.05',category:'old'}))
+  const item={...run('preview',{csv}).records[0],version:8}
+  rows.push(item)
+  assert.equal(run('preview',{csv},rows).duplicates,1)
+  assert.equal(run('weekly',{},rows).count,1)
+  const input={id:item.id,version:8,category:'housing'}
+  const proposal=run('classify',input,rows).proposal
+  assert.deepEqual(proposal.input.records,[{...item,category:'housing'}])
+  assert.throws(()=>run('classify',{...input,version:7},rows),/changed/)
 })

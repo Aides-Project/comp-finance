@@ -47,18 +47,10 @@ function main(input, sdk) {
     const amount = money(raw)
     return {id,date,amount,description,category:category||suggest(description,amount)}
   })
-  const known = new Map()
-  let revision, offset = 0
-  for (;;) {
-    const batch = sdk.storage.query('list',{limit:500,offset})
-    if (revision!==undefined && revision!==batch.revision) throw new Error('Reload changed ledger')
-    revision = batch.revision
-    if (batch.total>4000) throw new Error('Preview needs a smaller ledger')
-    for (const r of batch.items) known.set(r.id,r)
-    offset += batch.items.length
-    if (offset>=batch.total) break
-    if (!batch.items.length) throw new Error('Missing page')
-  }
+  const ids = [...new Set(proposed.map(row=>row.id))]
+  const {items,revision,partial} = sdk.storage.query('list',{ids,limit:ids.length})
+  if (partial) throw new Error('Incomplete duplicate check')
+  const known = new Map(items.map(row=>[row.id,row]))
   const records = [], conflicts = []
   let duplicates = 0
   for (const item of proposed) {

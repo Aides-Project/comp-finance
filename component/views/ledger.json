@@ -68,7 +68,7 @@
           "text": "@l10n:ledger.importHelp"
         },
         {
-          "type": "input",
+          "type": "multiline",
           "id": "csv",
           "title": "@l10n:ledger.pasteCSV"
         },
@@ -268,10 +268,16 @@
           "title": "@l10n:ledger.applyCategory",
           "action": "classify"
         }
+      ],
+      "reference": [
+        "date",
+        "description",
+        "category",
+        "amount"
       ]
     }
   ],
   "emptyState": "@l10n:ledger.empty",
   "errorState": "@l10n:ledger.error",
-  "presentationVersion": 3
+  "presentationVersion": 4
 }
