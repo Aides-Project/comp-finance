@@ -78,7 +78,7 @@ The date helper is bundled at development time. Regenerate it with `node scripts
 
 Keep the complete English source in `component/locales/en.json`. Add a canonical language file such as `fr.json` with the same keys. Missing translations use English. Keep IDs, option values, paths, operation inputs and approval details unchanged.
 
-Use a disposable debug AidesServer and the [isolated developer flow](https://github.com/Aides-Project/components/blob/e1337eb75ffa3eab055106543100abb69d5bdae2/docs/development.md#reproduce-an-isolated-installation) for archive checks. Test upgrades on a copy. Ledger schema 1 stores records with a unique ID, date, amount, description and category. Check that IDs, revisions and amounts survive the upgrade without a rewrite.
+Use a disposable debug AidesServer and the [isolated developer flow](https://github.com/Aides-Project/components/blob/828107a216a45b46ed651277db66817246dd186d/docs/development.md#reproduce-an-isolated-installation) for archive checks. Test upgrades on a copy. Ledger schema 1 stores records with a unique ID, date, amount, description and category. Check that IDs, revisions and amounts survive the upgrade without a rewrite.
 
 ## Contributing
 
