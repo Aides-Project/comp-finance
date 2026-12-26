@@ -1,9 +1,67 @@
 {
-  "rows":{
-    "items":[{"id":"sample-1","date":"2026-12-14","amount":"-2.50","description":"Bus","category":"transport","version":1}],
-    "revision":1,
-    "total":1
+  "rows": {
+    "items": [
+      {
+        "id": "sample-1",
+        "date": "2026-12-14",
+        "amount": "-2.50",
+        "description": "Bus",
+        "category": "transport",
+        "version": 1
+      }
+    ],
+    "revision": 1,
+    "total": 1
   },
-  "balance":{"sum":"-2.50","total":1,"revision":1},
-  "week":{"net":"-2.50","items":[{"category":"transport","amount":"-2.50"}],"income":"0.00","expenses":"-2.50"}
+  "balance": {
+    "sum": "-2.50",
+    "total": 1,
+    "revision": 1
+  },
+  "week": {
+    "net": "-2.50",
+    "items": [
+      {
+        "category": "transport",
+        "amount": "-2.50"
+      }
+    ],
+    "income": "0.00",
+    "expenses": "-2.50",
+    "from": "2026-12-09",
+    "through": "2026-12-15",
+    "timeZone": "Australia/Melbourne",
+    "count": 1,
+    "revision": 1,
+    "days": [
+      {
+        "through": "2026-12-09",
+        "net": "0.00"
+      },
+      {
+        "through": "2026-12-10",
+        "net": "0.00"
+      },
+      {
+        "through": "2026-12-11",
+        "net": "0.00"
+      },
+      {
+        "through": "2026-12-12",
+        "net": "0.00"
+      },
+      {
+        "through": "2026-12-13",
+        "net": "0.00"
+      },
+      {
+        "through": "2026-12-14",
+        "net": "-2.50"
+      },
+      {
+        "through": "2026-12-15",
+        "net": "0.00"
+      }
+    ]
+  }
 }

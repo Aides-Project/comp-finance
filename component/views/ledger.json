@@ -143,6 +143,69 @@
       "type": "row",
       "children": [
         {
+          "type": "badge",
+          "title": "@l10n:ledger.from",
+          "source": "week",
+          "fields": [
+            "from"
+          ],
+          "columns": {
+            "from": {
+              "label": "@l10n:ledger.from",
+              "format": "date"
+            }
+          }
+        },
+        {
+          "type": "badge",
+          "title": "@l10n:ledger.through",
+          "source": "week",
+          "fields": [
+            "through"
+          ],
+          "columns": {
+            "through": {
+              "label": "@l10n:ledger.through",
+              "format": "date"
+            }
+          }
+        },
+        {
+          "type": "badge",
+          "title": "@l10n:ledger.timeZone",
+          "source": "week",
+          "fields": [
+            "timeZone"
+          ],
+          "columns": {
+            "timeZone": {
+              "label": "@l10n:ledger.timeZone",
+              "format": "text"
+            }
+          }
+        },
+        {
+          "type": "badge",
+          "title": "@l10n:ledger.count",
+          "source": "week",
+          "fields": [
+            "count"
+          ],
+          "columns": {
+            "count": {
+              "label": "@l10n:ledger.count",
+              "format": "decimal",
+              "scale": 0,
+              "unit": "@l10n:balance.transactionCount"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "children": [
+        {
           "type": "stat",
           "title": "@l10n:ledger.balance",
           "source": "balance",
@@ -151,7 +214,7 @@
           ],
           "columns": {
             "sum": {
-              "label": "@l10n:ledger.balance",
+              "label": "@l10n:ledger.netAmount",
               "format": "decimal",
               "signed": true,
               "scale": 2
@@ -189,6 +252,22 @@
               "scale": 2
             }
           }
+        },
+        {
+          "type": "stat",
+          "title": "@l10n:ledger.net",
+          "source": "week",
+          "fields": [
+            "net"
+          ],
+          "columns": {
+            "net": {
+              "label": "@l10n:ledger.net",
+              "format": "decimal",
+              "signed": true,
+              "scale": 2
+            }
+          }
         }
       ]
     },
@@ -206,10 +285,26 @@
           "format": "text"
         },
         "amount": {
-          "label": "@l10n:ledger.amount",
+          "label": "@l10n:ledger.netWeek",
           "format": "decimal",
           "signed": true,
           "scale": 2
+        }
+      }
+    },
+    {
+      "type": "badge",
+      "title": "@l10n:ledger.total",
+      "source": "balance",
+      "fields": [
+        "total"
+      ],
+      "columns": {
+        "total": {
+          "label": "@l10n:ledger.total",
+          "format": "decimal",
+          "scale": 0,
+          "unit": "@l10n:balance.transactionCount"
         }
       }
     },
@@ -275,9 +370,44 @@
         "category",
         "amount"
       ]
+    },
+    {
+      "type": "text",
+      "text": "@l10n:ledger.credit"
     }
   ],
   "emptyState": "@l10n:ledger.empty",
   "errorState": "@l10n:ledger.error",
-  "presentationVersion": 4
+  "presentationVersion": 4,
+  "chat": [
+    {
+      "mode": "summary",
+      "connector": "ledger",
+      "operation": "weekly",
+      "layout": "chart",
+      "fields": [
+        "from",
+        "through",
+        "timeZone",
+        "count",
+        "income",
+        "expenses",
+        "net",
+        "days.through",
+        "days.net",
+        "items.category",
+        "items.amount"
+      ]
+    },
+    {
+      "mode": "summary",
+      "connector": "ledger",
+      "operation": "summary",
+      "layout": "table",
+      "fields": [
+        "total",
+        "sum"
+      ]
+    }
+  ]
 }

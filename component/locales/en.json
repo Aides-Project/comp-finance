@@ -32,7 +32,7 @@
   "ledger.category.housing": "housing",
   "ledger.category.income": "income",
   "ledger.category.other": "other",
-  "ledger.empty": "Paste a CSV file to begin.",
+  "ledger.empty": "No matching transactions. Check the date range or import a CSV file.",
   "ledger.error": "Reload the ledger and check your binding.",
   "widget.balance.name": "Balance",
   "balance.title": "Ledger balance",
@@ -45,5 +45,13 @@
   "ui.filter": "Filter",
   "ui.no_results": "No results",
   "ui.no_visible_entries": "No visible entries",
-  "ui.copy": "Copy"
+  "ui.copy": "Copy",
+  "ledger.from": "From",
+  "ledger.through": "Through",
+  "ledger.timeZone": "Time zone",
+  "ledger.count": "Transactions · 7 days",
+  "ledger.net": "Net change",
+  "ledger.total": "Matching transactions",
+  "ledger.netAmount": "Net amount",
+  "ledger.credit": "Source · Saved transactions in the selected ledger."
 }

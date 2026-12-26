@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+## 1.4.0
+
+### Added
+
+- Review seven daily net changes and category totals in a read-only Chat chart. Check the dates, time zone and transaction count, then open the linked ledger for details.
+- View the count and net amount for an authorized summary without exposing transaction descriptions on the card.
+
+### Improved
+
+- Weekly reports now check daily, category and signed totals against one ledger revision. An incomplete read stops the report.
+
+### Upgrade
+
+- Requires Aides 0.8.3 with Chat summary support. Ledger schema 1, existing permissions and the Balance widget stay unchanged.
+
 ## 1.3.0
 
 ### Added

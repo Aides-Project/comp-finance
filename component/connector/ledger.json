@@ -157,7 +157,27 @@
         }
       },
       "output": {
-        "type": "object"
+        "type": "object",
+        "required": [
+          "sum",
+          "total",
+          "revision"
+        ],
+        "properties": {
+          "sum": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 42
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
       },
       "effects": [
         "read"
@@ -256,7 +276,7 @@
     {
       "id": "weekly",
       "name": "Seven-day category report",
-      "description": "Group exact net amounts across seven local dates ending on through or the authorized local day.",
+      "description": "Return exact income, expenses and net amounts by category and day for seven local dates ending on through or the authorized local day.",
       "input": {
         "type": "object",
         "properties": {
@@ -267,7 +287,106 @@
         }
       },
       "output": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "through",
+          "timeZone",
+          "count",
+          "net",
+          "income",
+          "expenses",
+          "items",
+          "days",
+          "revision"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "through": {
+            "type": "string",
+            "format": "date"
+          },
+          "timeZone": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "net": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 42
+          },
+          "income": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 42
+          },
+          "expenses": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 42
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "category",
+                "amount"
+              ],
+              "properties": {
+                "category": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 48
+                },
+                "amount": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 42
+                }
+              }
+            }
+          },
+          "days": {
+            "type": "array",
+            "minItems": 7,
+            "maxItems": 7,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "through",
+                "net"
+              ],
+              "properties": {
+                "through": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "net": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 42
+                }
+              }
+            }
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
       },
       "effects": [
         "read"

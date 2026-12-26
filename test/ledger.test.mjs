@@ -9,7 +9,7 @@ import connector from '../component/connector/ledger.json' with {type:'json'}
 
 const prefix = 'id,date,amount,description,category\n'
 const csv = prefix+'a1,2026-12-15,-1.20,"Lunch, ""home""",\na2,2026-12-16,100.1,Refund,income'
-function run(id,input,rows=[],revision=7) {
+function run(id,input,rows=[],revision=7,inspect=()=>{}) {
   const source = readFileSync(new URL('../component/connector/scripts/'+id+'.js',import.meta.url),'utf8')
   const context = {timeZone:'Australia/Melbourne',today:'2026-12-16'}
   const answers = [], calls=[]
@@ -40,10 +40,11 @@ function run(id,input,rows=[],revision=7) {
         }))
         response={revision,total:list.length,sum:amount(list)}
         if(args.groupBy) {
-          assert.equal(args.groupBy,'category')
-          response.groups=Object.entries(Object.groupBy(list,r=>r.category)).map(([key,items])=>({key,sum:amount(items)}))
+          assert.ok(['category','date'].includes(args.groupBy))
+          response.groups=Object.entries(Object.groupBy(list,r=>r[args.groupBy])).map(([key,items])=>({key,total:items.length,sum:amount(items)}))
         }
       }
+      inspect(response,args,calls.length)
       answers.push(response)
       return structuredClone(response)
     }},
@@ -56,7 +57,7 @@ function run(id,input,rows=[],revision=7) {
       input:[{source,input,config:{},resources:[],context},...answers].map(x=>JSON.stringify(x)).join('\n')+'\n'})
     assert.equal(child.status,0,'QuickJS exit')
     const lines = child.stdout.trim().split('\n')
-    assert.equal(lines.length,id==='weekly'?4:2)
+    assert.equal(lines.length,id==='weekly'?5:2)
     assert.deepEqual(lines.slice(0,-1).map(x=>JSON.parse(x.slice(1))),JSON.parse(JSON.stringify(calls)))
     assert.deepEqual(JSON.parse(lines.at(-1).slice(1)),value)
   }
@@ -126,4 +127,72 @@ test('Large ledger uses an ID match and grouped local dates. The proposal change
   const proposal=run('classify',input,rows).proposal
   assert.deepEqual(proposal.input.records,[{...item,category:'housing'}])
   assert.throws(()=>run('classify',{...input,version:7},rows),/changed/)
+})
+
+test('Weekly chart shows seven civil dates and reconciles duplicate dates, leap day and net-zero groups',()=>{
+  const rows=[
+    ['2028-02-24','-55.00','other'],
+    ['2028-02-25','-0.01','transport'],
+    ['2028-02-29','-2.30','food'],
+    ['2028-02-29','2.30','food'],
+    ['2028-03-02','100.00','income'],
+    ['2028-03-03','76.00','other']
+  ].map(([date,amount,category],i)=>({date,amount,category,id:String(i),description:'private'}))
+  const result=run('weekly',{through:'2028-03-02'},rows)
+  assert.deepEqual(result.days,[
+    {through:'2028-02-25',net:'-0.01'}, {through:'2028-02-26',net:'0.00'},
+    {through:'2028-02-27',net:'0.00'}, {through:'2028-02-28',net:'0.00'},
+    {through:'2028-02-29',net:'0.00'}, {through:'2028-03-01',net:'0.00'},
+    {through:'2028-03-02',net:'100.00'}
+  ])
+  assert.equal(result.timeZone,'Australia/Melbourne')
+  assert.equal(result.count,4)
+  assert.equal(result.net,'99.99')
+  assert.equal(result.income,'102.30')
+  assert.equal(result.expenses,'-2.31')
+  assert.deepEqual(result.items,[
+    {category:'transport',amount:'-0.01'}, {category:'food',amount:'0.00'}, {category:'income',amount:'100.00'}
+  ])
+  assert.ok(!JSON.stringify(result).includes('private'))
+})
+
+test('Independent ledgers and empty weeks stay separate even when revision and category match',()=>{
+  const item={date:'2026-12-16',category:'transport'}
+  const large='9007199254740993.21'
+  const personal=run('weekly',{},[{...item,amount:large}])
+  const business=run('weekly',{},[{...item,amount:'-4.77'}])
+  assert.equal(personal.days.at(-1).net,large)
+  assert.equal(business.days.at(-1).net,'-4.77')
+  const empty=run('weekly',{through:'2027-01-02'})
+  assert.equal(empty.from,'2026-12-27')
+  assert.equal(empty.count,0)
+  assert.deepEqual(empty.items,[])
+  assert.deepEqual(empty.days.map(d=>d.net),Array(7).fill('0.00'))
+})
+
+test('Never fill denied, stale, malformed or incomplete reads with zeros',()=>{
+  const rows=[{date:'2026-12-16',category:'transport',amount:'-1.00'}]
+  for (const [stage,mutate,error] of [
+    [1,result=>delete result.revision,/revision/],
+    [2,()=>{throw Error('Access revoked')},/revoked/],
+    [2,result=>result.revision++,/Ledger changed/],
+    [2,result=>result.groups[0].key='2026-09-16',/outside/],
+    [2,result=>result.groups=[],/Incomplete/],
+    [2,result=>result.groups.push(result.groups[0]),/Invalid ledger group/],
+    [2,result=>result.groups[0].sum='-1.001',/Invalid ledger amount/],
+    [2,result=>result.partial=true,/Incomplete/],
+    [3,result=>result.revision++,/Ledger changed/],
+    [3,result=>result.partial=true,/Incomplete/],
+    [4,result=>result.sum='1.00',/Inconsistent/],
+    [4,result=>result.revision++,/Ledger changed/]
+  ]) {
+    const seen=[]
+    assert.throws(()=>run('weekly',{},rows,7,(result,args,index)=>{
+      if(index>1) assert.equal(args.revision,7)
+      seen.push(index)
+      if(stage===index) mutate(result)
+    }),error)
+    assert.equal(seen.length,stage)
+  }
+  assert.throws(()=>run('weekly',{through:'2026-02-29'},rows),/Invalid calendar date/)
 })
