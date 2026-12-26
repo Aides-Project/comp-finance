@@ -84,7 +84,7 @@ node .aides-tools/cli/index.mts package
 node .aides-tools/cli/index.mts verify dist/finance-1.4.0.zip dist/finance-1.4.0.zip.sha256
 ~~~
 
-The pinned release tools predate Chat summaries. To test this development version, use a reviewed local tools checkout with `chatSummary` version 1 for all commands above. Keep the workflow references pinned until that revision is available upstream.
+The shared workflow revision supports Chat summaries. Use that same checkout for local tests.
 
 For an isolated read, set `AIDES_DEBUG_SERVER` to an absolute debug server executable and run `node .aides-tools/cli/isolated.mts dist/finance-1.4.0.zip test/fixtures/host-chat.json`. Repeat with `host-summary.json`. The helper creates a disposable ledger, opens the requested source and checks data retention after uninstall.
 
@@ -94,7 +94,7 @@ The date helper is bundled at development time. Regenerate it with `node scripts
 
 Keep the complete English source in `component/locales/en.json`. Add a canonical language file such as `fr.json` with the same keys. Missing translations use English. Keep IDs, option values, paths, operation inputs and approval details unchanged.
 
-Use a disposable debug AidesServer and the [isolated developer flow](https://github.com/Aides-Project/components/blob/828107a216a45b46ed651277db66817246dd186d/docs/development.md#reproduce-an-isolated-installation) for archive checks. Test upgrades on a copy. Ledger schema 1 stores records with a unique ID, date, amount, description and category. Check that IDs, revisions and amounts survive the upgrade without a rewrite.
+Use a disposable debug AidesServer and the [isolated developer flow](https://github.com/Aides-Project/components/blob/fb38dca1f923a86fb6eb452a2a873de701b58a26/docs/development.md#reproduce-an-isolated-installation) for archive checks. Test upgrades on a copy. Ledger schema 1 stores records with a unique ID, date, amount, description and category. Check that IDs, revisions and amounts survive the upgrade without a rewrite.
 
 ## Contributing
 
